@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call of Corn: Modern Maizefare 🌽 - Расширенная Версия</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script> <!-- Для 3D в одной миссии -->
+    <style>
+        /* CSS стили - расширенные для большего насыщения */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #ff9900; /* Кукурузный цвет 🌽 */
+        }
+        #dialog {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 800px;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .mission-btn {
+            display: none;
+            margin: 10px;
+            padding: 12px 24px;
+            background-color: #ff9900;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .mission-btn:hover {
+            background-color: #cc7a00;
+            transform: scale(1.05);
+        }
+        .action-btn {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .action-btn.red {
+            background-color: #f44336;
+        }
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+        #timer {
+            font-size: 24px;
+            color: red;
+            display: none;
+            margin: 10px;
+        }
+        #inventory {
+            margin: 20px;
+            padding: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            display: none;
+        }
+        #threejs-container {
+            width: 400px;
+            height: 300px;
+            margin: 20px auto;
+            display: none;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1>Call of Corn: Modern Maizefare 🌽🥜💥 - Эпическая Версия на Час Игра 🌟</h1>
+    <div id="dialog">Привет, агент! Я капитан Алекс "Maize" Харпер 🌽. Мир в хаосе из-за кукурузных войн и секретного оружия "Орешки Bin Bob" 🥜. Это расширенная версия с большим сюжетом, диалогами после миссий, инвентарём, 3D в одной миссии и кучей действий. Сюжет рассчитан на час игры: 10 миссий с ветвлениями, головоломками, таймерами и кнопками. Нажми "Старт" чтобы начать общение. 🚀</div>
+    
+    <button id="start-btn" class="mission-btn" style="display: block;">Старт 🌟</button>
+    <button id="mission1-btn" class="mission-btn">Миссия 1: Corn Harvest 🌽</button>
+    <button id="mission2-btn" class="mission-btn">Миссия 2: Popcorn Assault 🍿</button>
+    <button id="mission3-btn" class="mission-btn">Миссия 3: Kernel Espionage 🕵️</button>
+    <button id="mission4-btn" class="mission-btn">Миссия 4: Maize Maze 🌽🌀</button>
+    <button id="mission5-btn" class="mission-btn">Миссия 5: Nutty Ultimatum 🥜⚡</button>
+    <button id="mission6-btn" class="mission-btn">Миссия 6: Bean Bob Invasion 🫘</button>
+    <button id="mission7-btn" class="mission-btn">Миссия 7: Cornstalker Pursuit 🏃‍♂️</button>
+    <button id="mission8-btn" class="mission-btn">Миссия 8: Peanut Panic 🥜😱</button>
+    <button id="mission9-btn" class="mission-btn">Миссия 9: Global Grain War 🌍</button>
+    <button id="mission10-btn" class="mission-btn">Миссия 10: Final Harvest Apocalypse 💥</button>
+    
+    <div id="actions" style="display: none;"></div>
+    <div id="timer"></div>
+    <div id="inventory">Инвентарь: <span id="inv-items"></span> 🎒</div>
+    <div id="threejs-container"></div>
+    
+    <script>
+        // JavaScript код - огромный и насыщенный для часа игры
+        const dialog = document.getElementById('dialog');
+        const actions = document.getElementById('actions');
+        const timerDiv = document.getElementById('timer');
+        const inventory = document.getElementById('inventory');
+        const invItems = document.getElementById('inv-items');
+        const threejsContainer = document.getElementById('threejs-container');
+        let playerName = '';
+        let inventoryItems = [];
+        let currentMission = 0;
+        let timerInterval;
+        let threeScene, threeCamera, threeRenderer, threeObject;
+
+        // Функция для показа диалога с персонажем и сюжетом
+        function showDialog(text, isPlot = false) {
+            dialog.innerHTML = text;
+            if (isPlot) {
+                dialog.style.backgroundColor = '#fffacd'; // Светлый для сюжета
+                setTimeout(() => { dialog.style.backgroundColor = '#fff'; }, 3000);
+            }
+        }
+
+        // Функция для добавления в инвентарь
+        function addToInventory(item) {
+            inventoryItems.push(item);
+            invItems.innerText = inventoryItems.join(', ');
+            inventory.style.display = 'block';
+        }
+
+        // Функция для проверки инвентаря
+        function hasItem(item) {
+            return inventoryItems.includes(item);
+        }
+
+        // Функция для очистки действий
+        function clearActions() {
+            actions.innerHTML = '';
+            actions.style.display = 'none';
+        }
+
+        // Функция для старта 3D сцены (простой кукурузный початок)
+        function init3D() {
+            threejsContainer.style.display = 'block';
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(75, 400/300, 0.1, 1000);
+            threeRenderer = new THREE.WebGLRenderer();
+            threeRenderer.setSize(400, 300);
+            threejsContainer.appendChild(threeRenderer.domElement);
+
+            const geometry = new THREE.CylinderGeometry(1, 1, 5, 32); // Початок кукурузы
+            const material = new THREE.MeshBasicMaterial({color: 0xffd700});
+            threeObject = new THREE.Mesh(geometry, material);
+            threeScene.add(threeObject);
+
+            threeCamera.position.z = 5;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                threeObject.rotation.x += 0.01;
+                threeObject.rotation.y += 0.01;
+                threeRenderer.render(threeScene, threeCamera);
+            }
+            animate();
+        }
+
+        // Функция для остановки 3D
+        function stop3D() {
+            threejsContainer.style.display = 'none';
+            threejsContainer.innerHTML = '';
+        }
+
+        // Старт: Общение с персонажем + сюжетный ввод
+        document.getElementById('start-btn').addEventListener('click', () => {
+            showDialog('Агент, это Харпер 🌽. Расскажи о себе. Как тебя зовут?');
+            playerName = prompt('Введи своё имя:');
+            if (playerName) {
+                showDialog(`Привет, ${playerName}! 🌟 В 2042 году кукуруза - ключ к власти. Corn Cartel разрабатывает "Орешки Bin Bob" 🥜 - оружие, вызывающее аллергию на глобальном уровне. Ты в спецотряде Cornstalkers. Готов к эпической кампании? Мы пройдём через фермы, города, лаборатории и апокалипсис. Собирай инвентарь, решай загадки. Первая миссия открыта.`, true);
+                document.getElementById('mission1-btn').style.display = 'block';
+            } else {
+                showDialog('Без имени миссия не начнётся! Перезапусти. ❌');
+            }
+        });
+
+        // Миссия 1: Таймер для ввода кода + сюжет после
+        document.getElementById('mission1-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 1: Проникаем на мексиканскую ферму 🌽. Cartel охраняет генмодифицированную кукурузу. Введи код доступа "MAIZE42" за 15 секунд! 🕒 Если успеешь, получишь семена в инвентарь.');
+            timerDiv.style.display = 'block';
+            let timeLeft = 15;
+            timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showDialog('Время вышло! Фермеры заметили тебя. Миссия провалена ❌. Попробуй снова.');
+                    timerDiv.style.display = 'none';
+                }
+            }, 1000);
+            let code = prompt('Введи код:');
+            clearInterval(timerInterval);
+            timerDiv.style.display = 'none';
+            if (code === 'MAIZE42') {
+                addToInventory('Семена Кукурузы 🌽');
+                showDialog('Код верный! 🌟 Ты крадёшь образцы. Но слышишь шепот: "Bin Bob активирован... аллергия на всех".', true);
+                setTimeout(() => {
+                    showDialog('Сюжет: Харпер по радио: "${playerName}, это начало. Cartel планирует отравить мировые запасы. Мы летим в Москву на следующую миссию. Там попкорн-взрывы угрожают Кремлю. Готовься к штурму!" 📻', true);
+                    document.getElementById('mission2-btn').style.display = 'block';
+                }, 2000);
+            } else {
+                showDialog('Неверный код! ❌ Аларм сработал. Попробуй снова.');
+            }
+        });
+
+        // Миссия 2: Головоломка (загадка) + кнопки для выбора + сюжет
+        document.getElementById('mission2-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 2: В Москве Cartel взрывает силосы как попкорн 🍿. Загадка: Что желтое, растёт в поле и может взорваться? (Ответ: кукуруза). После реши, как действовать.');
+            let answer = prompt('Твой ответ:');
+            if (answer.toLowerCase().includes('кукуруза') || answer.toLowerCase().includes('corn')) {
+                showDialog('Верно! 🌟 Теперь выбор: Нажми кнопку для атаки.');
+                actions.style.display = 'block';
+                actions.innerHTML = '';
+                let attackBtn = document.createElement('button');
+                attackBtn.classList.add('action-btn');
+                attackBtn.innerText = 'Атаковать напрямую 💥';
+                attackBtn.onclick = () => {
+                    showDialog('Ты штурмуешь! Успех, но потери. Получаешь "Попкорн-бомбу" в инвентарь.');
+                    addToInventory('Попкорн-бомба 🍿');
+                    clearActions();
+                    setTimeout(() => {
+                        showDialog('Сюжет: После боя Харпер: "Мы отбили, но Зорин ушёл. Он упомянул Лондонскую лабораторию. Там чертежи Bin Bob. Летим в Британию, агент. Будет шпионаж и предатели." 🕵️', true);
+                        document.getElementById('mission3-btn').style.display = 'block';
+                    }, 2000);
+                };
+                let stealthBtn = document.createElement('button');
+                stealthBtn.classList.add('action-btn', 'red');
+                stealthBtn.innerText = 'Скрытно обойти 🐱‍👤';
+                stealthBtn.onclick = () => {
+                    showDialog('Скрытность провалилась! Враги заметили. Миссия перезапускается ❌.');
+                    clearActions();
+                };
+                actions.appendChild(attackBtn);
+                actions.appendChild(stealthBtn);
+            } else {
+                showDialog('Неверно! ❌ Взрыв ближе. Попробуй снова.');
+            }
+        });
+
+        // Миссия 3: Нажатие кнопок в последовательности + проверка инвентаря + сюжет
+        document.getElementById('mission3-btn').addEventListener('click', () => {
+            clearActions();
+            if (!hasItem('Семена Кукурузы 🌽')) {
+                showDialog('Тебе нужны семена из Миссии 1 для маскировки! Вернись. ❌');
+                return;
+            }
+            showDialog('Миссия 3: В Лондоне внедряешься в лабораторию 🕵️. Последовательность взлома: Зелёная, Красная, Синяя, Зелёная. Используй семена для отвлечения.');
+            actions.style.display = 'block';
+            actions.innerHTML = '';
+            let sequence = ['green', 'red', 'blue', 'green'];
+            let userSeq = [];
+            let greenBtn = document.createElement('button');
+            greenBtn.classList.add('action-btn');
+            greenBtn.innerText = 'Зелёная ✅';
+            greenBtn.onclick = () => { userSeq.push('green'); checkSeq(sequence, userSeq); };
+            let redBtn = document.createElement('button');
+            redBtn.classList.add('action-btn', 'red');
+            redBtn.innerText = 'Красная ❌';
+            redBtn.onclick = () => { userSeq.push('red'); checkSeq(sequence, userSeq); };
+            let blueBtn = document.createElement('button');
+            blueBtn.classList.add('action-btn');
+            blueBtn.style.backgroundColor = '#2196F3';
+            blueBtn.innerText = 'Синяя 🔵';
+            blueBtn.onclick = () => { userSeq.push('blue'); checkSeq(sequence, userSeq); };
+            actions.appendChild(greenBtn);
+            actions.appendChild(redBtn);
+            actions.appendChild(blueBtn);
+            
+            function checkSeq(seq, user) {
+                if (user.length === seq.length) {
+                    if (user.join(',') === seq.join(',')) {
+                        addToInventory('Чертежи Bin Bob 📄');
+                        showDialog('Взлом удался! 🌟 Чертежи в руках. Но предатель в команде раскрыт.', true);
+                        clearActions();
+                        setTimeout(() => {
+                            showDialog('Сюжет: Харпер: "Чертежи показывают, что Bin Bob - ИИ в орешках. Он контролирует аллергии. Теперь в США, в лабиринте полей. Там ловушки и дроны. Будь осторожен, ${playerName}." 🌽🌀', true);
+                            document.getElementById('mission4-btn').style.display = 'block';
+                        }, 3000);
+                    } else {
+                        showDialog('Неверная последовательность! ❌ Лабора на аларме. Попробуй снова.');
+                        userSeq = [];
+                    }
+                }
+            }
+        });
+
+        // Миссия 4: Общение + математическая головоломка + сюжет
+        document.getElementById('mission4-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 4: В кукурузном лабиринте США 🌽🌀. Харпер: "Сколько углов в початке кукурузы, если он цилиндр? (Ответ: 0, бесконечно или реши: 2*пи*r = ? для r=5)". Введи 31.4 approx.');
+            let answer = prompt('Твой ответ (округли до 1 знака):');
+            if (parseFloat(answer) === 31.4 || answer.includes('бесконечно') || answer === '0') {
+                showDialog('Верно! 🌟 Ты выходишь из лабиринта. Получаешь "Дрон-уборщик" в инвентарь.');
+                addToInventory('Дрон-уборщик 🤖');
+                setTimeout(() => {
+                    showDialog('Сюжет: Выходя, видишь взрывы. Зорин: "Bin Bob пробуждён!" Харпер: "Летим в Антарктиду, там база. Но сначала перехватим бобы в Миссии 6. Это эскалация." ❄️', true);
+                    document.getElementById('mission5-btn').style.display = 'block';
+                }, 2000);
+            } else {
+                showDialog('Неверно! ❌ Заблудился в лабиринте. Попробуй снова.');
+            }
+        });
+
+        // Миссия 5: Комбо таймер + кнопка + 3D элемент + сюжет
+        document.getElementById('mission5-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 5: В Антарктиде атакуем базу 🥜⚡. Введи "NUTCRACKER" за 10 сек, потом уничтожь в 3D!');
+            timerDiv.style.display = 'block';
+            let timeLeft = 10;
+            timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showDialog('Время вышло! База активировала оборону ❌.');
+                    timerDiv.style.display = 'none';
+                }
+            }, 1000);
+            let code = prompt('Введи код:');
+            clearInterval(timerInterval);
+            timerDiv.style.display = 'none';
+            if (code === 'NUTCRACKER') {
+                showDialog('Код верный! 🌟 Теперь смотри 3D модель орешка Bin Bob и нажми "Уничтожить".');
+                init3D();
+                actions.style.display = 'block';
+                actions.innerHTML = '';
+                let destroyBtn = document.createElement('button');
+                destroyBtn.classList.add('action-btn', 'red');
+                destroyBtn.innerText = 'Уничтожить 💥';
+                destroyBtn.onclick = () => {
+                    stop3D();
+                    addToInventory('Обломки Bin Bob 🥜');
+                    showDialog('Уничтожено! 🌟 Но Зорин ушёл с бобами.');
+                    clearActions();
+                    setTimeout(() => {
+                        showDialog('Сюжет: Харпер: "Bin Bob разрушен, но появился Bean Bob - бобовый вариант. Инвазия в Азии. Миссия 6: Остановить их в Китае. Это становится глобальной войной." 🫘', true);
+                        document.getElementById('mission6-btn').style.display = 'block';
+                    }, 4000);
+                };
+                actions.appendChild(destroyBtn);
+            } else {
+                showDialog('Неверно! ❌ Попробуй снова.');
+            }
+        });
+
+        // Миссия 6: Многоуровневая головоломка + выборы + сюжет
+        document.getElementById('mission6-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 6: Инвазия Bean Bob в Китае 🫘. Головоломка уровень 1: Что общее у кукурузы и бобов? (Ответ: растения). Уровень 2: Реши 5+3*2= (11). Потом выбор атаки.');
+            let ans1 = prompt('Ответ 1:');
+            if (ans1.toLowerCase().includes('растения') || ans1.toLowerCase().includes('plants')) {
+                let ans2 = prompt('Ответ 2:');
+                if (parseInt(ans2) === 11) {
+                    showDialog('Верно! 🌟 Теперь выбор:');
+                    actions.style.display = 'block';
+                    actions.innerHTML = '';
+                    let bombBtn = document.createElement('button');
+                    bombBtn.classList.add('action-btn');
+                    bombBtn.innerText = 'Использовать Попкорн-бомбу 🍿';
+                    bombBtn.onclick = () => {
+                        if (hasItem('Попкорн-бомба 🍿')) {
+                            showDialog('Бомба сработала! Инвазия остановлена. Получаешь "Бобовый антидот".');
+                            addToInventory('Бобовый антидот 💉');
+                            clearActions();
+                            setTimeout(() => {
+                                showDialog('Сюжет: После взрыва Харпер: "Bean Bob мутировал. Теперь преследование в Африке. Миссия 7: Cornstalker Pursuit. Враги на хвосте, агент." 🏃‍♂️', true);
+                                document.getElementById('mission7-btn').style.display = 'block';
+                            }, 2000);
+                        } else {
+                            showDialog('Нет бомбы! ❌ Выбери другой.');
+                        }
+                    };
+                    let droneBtn = document.createElement('button');
+                    droneBtn.classList.add('action-btn');
+                    droneBtn.innerText = 'Использовать Дрон 🤖';
+                    droneBtn.onclick = () => {
+                        if (hasItem('Дрон-уборщик 🤖')) {
+                            showDialog('Дрон разведал! Успех, но частичный. Получаешь "Карту бобов".');
+                            addToInventory('Карта бобов 🗺️');
+                            clearActions();
+                            setTimeout
