@@ -394,4 +394,198 @@
                             showDialog('Дрон разведал! Успех, но частичный. Получаешь "Карту бобов".');
                             addToInventory('Карта бобов 🗺️');
                             clearActions();
-                            setTimeout
+                            setTimeout(() => {
+                                showDialog('Сюжет: Харпер: "Мы узнали локации. Но паника от арахиса в Европе. Миссия 8 впереди." 😱', true);
+                                document.getElementById('mission7-btn').style.display = 'block';
+                            }, 2000);
+                        } else {
+                            showDialog('Нет дрона! ❌ Выбери другой.');
+                        }
+                    };
+                    actions.appendChild(bombBtn);
+                    actions.appendChild(droneBtn);
+                } else {
+                    showDialog('Неверно на уровне 2! ❌ Попробуй снова.');
+                }
+            } else {
+                showDialog('Неверно на уровне 1! ❌ Попробуй снова.');
+            }
+        });
+
+        // Миссия 7: Таймер с несколькими вводами + сюжет
+        document.getElementById('mission7-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 7: Преследование в Африке 🏃‍♂️. За 20 сек введи коды: "CORN" затем "STALK" затем "ER".');
+            timerDiv.style.display = 'block';
+            let timeLeft = 20;
+            timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showDialog('Время вышло! Враги догнали ❌.');
+                    timerDiv.style.display = 'none';
+                }
+            }, 1000);
+            let code1 = prompt('Код 1:');
+            if (code1 !== 'CORN') return showFail();
+            let code2 = prompt('Код 2:');
+            if (code2 !== 'STALK') return showFail();
+            let code3 = prompt('Код 3:');
+            clearInterval(timerInterval);
+            timerDiv.style.display = 'none';
+            if (code3 === 'ER') {
+                showDialog('Успех! 🌟 Преследование завершено. Получаешь "Оружие преследования".');
+                addToInventory('Оружие преследования 🔫');
+                setTimeout(() => {
+                    showDialog('Сюжет: Харпер: "Мы их оторвали, но Peanut Panic в Европе. Арахисовые атаки вызывают хаос. Миссия 8: Спаси города." 🥜😱', true);
+                    document.getElementById('mission8-btn').style.display = 'block';
+                }, 2000);
+            } else {
+                showFail();
+            }
+            function showFail() {
+                clearInterval(timerInterval);
+                timerDiv.style.display = 'none';
+                showDialog('Неверно! ❌ Попробуй снова.');
+            }
+        });
+
+        // Миссия 8: Кнопки с рандомом + инвентарь + сюжет
+        document.getElementById('mission8-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 8: Паника от арахиса в Европе 🥜😱. Нажми правильные кнопки для нейтрализации (рандом: угадывай). Используй антидот если есть.');
+            actions.style.display = 'block';
+            actions.innerHTML = '';
+            let correct = Math.random() > 0.5 ? 'left' : 'right';
+            let leftBtn = document.createElement('button');
+            leftBtn.classList.add('action-btn');
+            leftBtn.innerText = 'Левая зона 🌍';
+            leftBtn.onclick = () => checkChoice('left');
+            let rightBtn = document.createElement('button');
+            rightBtn.classList.add('action-btn');
+            rightBtn.innerText = 'Правая зона 🌏';
+            rightBtn.onclick = () => checkChoice('right');
+            actions.appendChild(leftBtn);
+            actions.appendChild(rightBtn);
+            function checkChoice(choice) {
+                if (choice === correct || hasItem('Бобовый антидот 💉')) {
+                    showDialog('Паника остановлена! 🌟 Получаешь "Арахисовый щит".');
+                    addToInventory('Арахисовый щит 🛡️');
+                    clearActions();
+                    setTimeout(() => {
+                        showDialog('Сюжет: Харпер: "Европа спасена, но Global Grain War разгорается. Миссия 9: Мировая война зерновых." 🌍', true);
+                        document.getElementById('mission9-btn').style.display = 'block';
+                    }, 2000);
+                } else {
+                    showDialog('Неверный выбор! ❌ Паника усилилась. Попробуй снова.');
+                    clearActions();
+                }
+            }
+        });
+
+        // Миссия 9: Сложная головоломка + таймер + сюжет
+        document.getElementById('mission9-btn').addEventListener('click', () => {
+            clearActions();
+            showDialog('Миссия 9: Глобальная война зерновых 🌍. За 30 сек реши: Интеграл от 0 до 1 x^2 dx = ? (1/3). Потом загадка: Что ест мир? (зерно).');
+            timerDiv.style.display = 'block';
+            let timeLeft = 30;
+            timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showDialog('Время вышло! Война вышла из-под контроля ❌.');
+                    timerDiv.style.display = 'none';
+                }
+            }, 1000);
+            let mathAns = prompt('Математика:');
+            if (mathAns !== '1/3') return showFail();
+            let riddleAns = prompt('Загадка:');
+            clearInterval(timerInterval);
+            timerDiv.style.display = 'none';
+            if (riddleAns.toLowerCase().includes('зерно') || riddleAns.toLowerCase().includes('grain')) {
+                showDialog('Верно! 🌟 Война под контролем. Получаешь "Глобальный пакт".');
+                addToInventory('Глобальный пакт 📜');
+                setTimeout(() => {
+                    showDialog('Сюжет: Харпер: "Мы близки к концу. Финальная Миссия 10: Апокалипсис урожая. Зорин активировал все оружия. Спаси мир, ${playerName}!" 💥', true);
+                    document.getElementById('mission10-btn').style.display = 'block';
+                }, 2000);
+            } else {
+                showFail();
+            }
+            function showFail() {
+                clearInterval(timerInterval);
+                timerDiv.style.display = 'none';
+                showDialog('Неверно! ❌ Попробуй снова.');
+            }
+        });
+
+        // Миссия 10: Финал - все элементы + конец сюжета
+        document.getElementById('mission10-btn').addEventListener('click', () => {
+            clearActions();
+            if (inventoryItems.length < 5) {
+                showDialog('Недостаточно инвентаря для финала! Собери больше. ❌');
+                return;
+            }
+            showDialog('Финал: Апокалипсис урожая 💥. Используй всё: Введи "FINALHARVEST" за 15 сек, нажми последовательность, реши загадку.');
+            timerDiv.style.display = 'block';
+            let timeLeft = 15;
+            timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDiv.innerText = `Время: ${timeLeft} сек 🕒`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showDialog('Время вышло! Апокалипсис случился ❌.');
+                    timerDiv.style.display = 'none';
+                }
+            }, 1000);
+            let code = prompt('Код:');
+            if (code !== 'FINALHARVEST') return showFail();
+            clearInterval(timerInterval);
+            timerDiv.style.display = 'none';
+            showDialog('Код ок! Теперь последовательность: Красная, Зелёная.');
+            actions.style.display = 'block';
+            actions.innerHTML = '';
+            let seq = ['red', 'green'];
+            let userSeq = [];
+            let redBtn = document.createElement('button');
+            redBtn.classList.add('action-btn', 'red');
+            redBtn.innerText = 'Красная ❌';
+            redBtn.onclick = () => { userSeq.push('red'); checkFinalSeq(); };
+            let greenBtn = document.createElement('button');
+            greenBtn.classList.add('action-btn');
+            greenBtn.innerText = 'Зелёная ✅';
+            greenBtn.onclick = () => { userSeq.push('green'); checkFinalSeq(); };
+            actions.appendChild(redBtn);
+            actions.appendChild(greenBtn);
+            function checkFinalSeq() {
+                if (userSeq.length === seq.length && userSeq.join(',') === seq.join(',')) {
+                    clearActions();
+                    let finalRiddle = prompt('Финальная загадка: Что спасёт мир от Bin Bob? (Ответ: кукуруза)');
+                    if (finalRiddle.toLowerCase().includes('кукуруза')) {
+                        init3D(); // 3D финал
+                        setTimeout(() => {
+                            stop3D();
+                            showDialog('Победа! 🌟 Мир спасён. Конец эпической саги. 🏆');
+                            setTimeout(() => {
+                                showDialog('Эпилог: Харпер: "Спасибо, ${playerName}. Кукурузный мирный договор подписан. Но шепот о новом угрозе... Сиквел?" 🌽✌️', true);
+                            }, 2000);
+                        }, 5000);
+                    } else {
+                        showDialog('Неверно! ❌ Апокалипсис.');
+                    }
+                }
+            }
+            function showFail() {
+                clearInterval(timerInterval);
+                timerDiv.style.display = 'none';
+                showDialog('Неверно! ❌ Попробуй снова.');
+            }
+        });
+    </script>
+</body>
+</html>
